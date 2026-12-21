@@ -7,6 +7,8 @@ import android.graphics.Matrix
 import android.net.Uri
 import android.util.Base64
 import androidx.core.content.FileProvider
+import androidx.core.graphics.scale
+import androidx.core.net.toUri
 import androidx.exifinterface.media.ExifInterface
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +29,7 @@ class PhotoStorageImpl @Inject constructor(
     private val cameraDir: File get() = File(context.cacheDir, "camera").apply { mkdirs() }
 
     override suspend fun importPhoto(sourceUri: String): String? = withContext(Dispatchers.IO) {
-        val uri = Uri.parse(sourceUri)
+        val uri = sourceUri.toUri()
         runCatching {
             val bitmap = decodeScaled(uri) ?: return@runCatching null
             val rotated = rotateByExif(uri, bitmap)
@@ -86,7 +88,7 @@ class PhotoStorageImpl @Inject constructor(
         val longest = max(decoded.width, decoded.height)
         if (longest <= MAX_SIDE) return decoded
         val scale = MAX_SIDE.toFloat() / longest
-        val scaled = Bitmap.createScaledBitmap(decoded, (decoded.width * scale).toInt(), (decoded.height * scale).toInt(), true)
+        val scaled = decoded.scale((decoded.width * scale).toInt(), (decoded.height * scale).toInt())
         if (scaled !== decoded) decoded.recycle()
         return scaled
     }

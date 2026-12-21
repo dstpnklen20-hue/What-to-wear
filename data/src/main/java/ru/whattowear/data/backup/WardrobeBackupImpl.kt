@@ -1,7 +1,7 @@
 package ru.whattowear.data.backup
 
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.room.withTransaction
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -82,14 +82,14 @@ class WardrobeBackupImpl @Inject constructor(
             )
         }
         val file = WardrobeBackupFile(exportedAt = Instant.now().toString(), items = items)
-        val stream = context.contentResolver.openOutputStream(Uri.parse(destinationUri), "wt")
+        val stream = context.contentResolver.openOutputStream(destinationUri.toUri(), "wt")
             ?: error("Не удалось открыть файл для записи")
         stream.bufferedWriter().use { it.write(json.encodeToString(WardrobeBackupFile.serializer(), file)) }
         items.size
     }
 
     override suspend fun importFrom(sourceUri: String, replace: Boolean): Int = withContext(Dispatchers.IO) {
-        val text = context.contentResolver.openInputStream(Uri.parse(sourceUri))?.bufferedReader()?.use { it.readText() }
+        val text = context.contentResolver.openInputStream(sourceUri.toUri())?.bufferedReader()?.use { it.readText() }
             ?: error("Не удалось открыть файл")
         val file = runCatching { json.decodeFromString(WardrobeBackupFile.serializer(), text) }
             .getOrElse { throw IllegalArgumentException("Файл не похож на резервную копию гардероба", it) }

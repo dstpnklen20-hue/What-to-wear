@@ -1,6 +1,7 @@
 package ru.whattowear.app.ui.itemeditor
 
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -150,7 +151,7 @@ fun ItemEditorScreen(
             ) {
                 PhotoSection(
                     state = state,
-                    onCamera = { cameraLauncher.launch(Uri.parse(viewModel.newCameraUri())) },
+                    onCamera = { cameraLauncher.launch(viewModel.newCameraUri().toUri()) },
                     onGallery = { galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     onRemove = viewModel::removePhoto,
                 )

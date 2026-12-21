@@ -17,7 +17,10 @@ val updateRepo = "dstpnklen20-hue/What-to-wear"
 
 android {
     namespace = "ru.whattowear.app"
-    compileSdk = 37
+    // Android 17 QPR2 (37.2): этого требуют Compose 1.13 и Coil 3.7
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         // Никогда не менять: обновление ставится поверх только с тем же id и тем же ключом подписи.

@@ -8,7 +8,10 @@ plugins {
 
 android {
     namespace = "ru.whattowear.data"
-    compileSdk = 37
+    // Android 17 QPR2 (37.2): этого требуют Compose 1.13 и Coil 3.7
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         minSdk = 26

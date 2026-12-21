@@ -2,6 +2,7 @@ package ru.whattowear.app.widget
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.core.graphics.scale
 import androidx.annotation.DrawableRes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -99,6 +100,6 @@ class WidgetDataSource @Inject constructor(
         val decoded = BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
         val side = minOf(decoded.width, decoded.height)
         val cropped = Bitmap.createBitmap(decoded, (decoded.width - side) / 2, (decoded.height - side) / 2, side, side)
-        Bitmap.createScaledBitmap(cropped, size, size, true)
+        cropped.scale(size, size)
     }.getOrNull()
 }

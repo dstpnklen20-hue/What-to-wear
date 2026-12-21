@@ -68,6 +68,7 @@ class FusedDeviceLocationSource @Inject constructor(
         return location?.let { LatLon(it.latitude, it.longitude) }
     }
 
+    @SuppressLint("MissingPermission") // разрешение проверено в currentLocation(), SecurityException перехватывается
     private suspend fun fusedLocation(): AndroidLocation? {
         fusedCurrent(Priority.PRIORITY_BALANCED_POWER_ACCURACY, 6_000)?.let { return it }
         // Недавняя последняя точка лучше долгого поиска GPS; давняя — только если GPS ничего не нашёл

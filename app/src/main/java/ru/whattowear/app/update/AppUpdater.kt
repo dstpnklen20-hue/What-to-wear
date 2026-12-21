@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
 import android.provider.Settings
+import androidx.core.content.edit
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -75,7 +76,7 @@ class AppUpdater @Inject constructor(
                 if (!(apkFile.exists() && downloaded == release.versionCode)) {
                     _state.value = UpdateState.Downloading(release.versionCode)
                     download(release.apkUrl)
-                    prefs.edit().putLong(KEY_DOWNLOADED, release.versionCode).apply()
+                    prefs.edit { putLong(KEY_DOWNLOADED, release.versionCode) }
                 }
                 UpdateState.Ready(release.versionCode)
             }.getOrElse { UpdateState.Error }
