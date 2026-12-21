@@ -18,7 +18,7 @@ class ModelBlenderTest {
 
     @Test
     fun `temperature is weighted average by model weights`() {
-        // ICON 0.25, GFS 0.06 на коротком горизонте: (10·0.25 + 20·0.06) / 0.31 ≈ 11.9
+        // ICON 0.25, GFS 0.04 на коротком горизонте: (10·0.25 + 20·0.04) / 0.29 ≈ 11.4
         val result = ModelBlender.blend(
             raw(
                 series(WeatherModel.ICON, ModelHour(now, temperature = 10.0)),
@@ -26,7 +26,7 @@ class ModelBlenderTest {
             ),
             now,
         ).single()
-        assertEquals(11.9, result.temperature, 0.01)
+        assertEquals(11.4, result.temperature, 0.01)
         assertEquals(10.0, result.tempSpread, 0.01)
         assertEquals(2, result.modelCount)
     }
@@ -34,7 +34,7 @@ class ModelBlenderTest {
     @Test
     fun `long range shifts weight to ECMWF`() {
         val t = now + 72 * 3600
-        // На 72 ч: ECMWF 0.27, ICON 0.15 → (10·0.27 + 20·0.15) / 0.42 ≈ 13.6
+        // На 72 ч: ECMWF 0.25, ICON 0.15 → (10·0.25 + 20·0.15) / 0.40 ≈ 13.8
         val result = ModelBlender.blend(
             raw(
                 series(WeatherModel.ECMWF, ModelHour(t, temperature = 10.0)),
@@ -42,7 +42,7 @@ class ModelBlenderTest {
             ),
             now,
         ).single()
-        assertEquals(13.6, result.temperature, 0.05)
+        assertEquals(13.8, result.temperature, 0.05)
     }
 
     @Test
@@ -92,8 +92,8 @@ class ModelBlenderTest {
 
     @Test
     fun `precipitation probability combines api value and model agreement`() {
-        // ICON (0.25) мокрый, ECMWF (0.25) и GFS (0.06) сухие: доля «мокрых» = 0.25/0.56 ≈ 0.446;
-        // API: (90·0.25 + 20·0.25 + 20·0.06)/0.56 ≈ 51.25. Итог: 0.5·51.25 + 0.5·44.6 ≈ 48
+        // ICON (0.25) мокрый, ECMWF (0.25) и GFS (0.04) сухие: доля «мокрых» = 0.25/0.54 ≈ 0.463;
+        // API: (90·0.25 + 20·0.25 + 20·0.04)/0.54 ≈ 52.4. Итог: 0.5·52.4 + 0.5·46.3 ≈ 49
         val result = ModelBlender.blend(
             raw(
                 series(WeatherModel.ICON, ModelHour(now, temperature = 10.0, precipitation = 1.0, precipProbability = 90.0)),
@@ -102,8 +102,8 @@ class ModelBlenderTest {
             ),
             now,
         ).single()
-        assertEquals(48, result.precipProbability)
-        assertEquals(0.446, result.wetShare, 0.001)
+        assertEquals(49, result.precipProbability)
+        assertEquals(0.463, result.wetShare, 0.001)
         assertEquals(1.0, result.precipSpread, 0.001)
         assertEquals(PrecipType.RAIN, result.precipType)
     }
